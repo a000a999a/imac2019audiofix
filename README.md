@@ -1,6 +1,6 @@
 # iMac 2019 (iMac19,2) Audio Fix for Linux
 
-Fixes audio on **Apple iMac 21.5" 4K Retina 2019 (iMac19,2)** running Linux (tested on Manjaro, kernel 6.18).
+Fixes audio on **Apple iMac 21.5" 4K Retina 2019 (iMac19,2)** running Linux (tested on Manjaro, kernels 6.18 and 7.3.x).
 
 There have been two, unrelated bugs in this machine's Linux audio history. This repo documents both,
 including a corrected understanding of the second one after an earlier fix turned out to be wrong.
@@ -15,9 +15,23 @@ reboot
 ```
 
 **Prerequisite:** you need the patched `snd-hda-codec-cs8409` driver from
-[davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) installed first
-(`sudo ./install.cirrus.driver.sh` from that repo, then reboot once before running `install.sh` here).
+[davidjo/snd_hda_macbookpro](https://github.com/davidjo/snd_hda_macbookpro) installed first.
 The stock/mainline kernel driver's Cirrus CS8409 support is not sufficient for this hardware.
+
+**Recommended on Manjaro/Arch — use the AUR package** (handles DKMS rebuilds automatically on kernel upgrades):
+
+```bash
+pamac build snd-hda-macbookpro-dkms-git
+# or: yay -S snd-hda-macbookpro-dkms-git
+```
+
+**Manual fallback:** clone the davidjo repo and run `sudo ./install.cirrus.driver.sh`, then reboot once.
+
+> **Keep it updated.** The upstream codebase had a critical rewrite in November 2026
+> (mutex locks replacing the old `block_unsol` hack). On kernel 7.3.x, the pre-November version
+> causes audio to silently stop working after boot. If you use the AUR package, a normal system
+> upgrade picks it up. If you use the manual install, re-run `install.cirrus.driver.sh` after
+> each kernel upgrade.
 
 ## Bug 1 — Speaker amp stays in shutdown (GPIO4)
 
